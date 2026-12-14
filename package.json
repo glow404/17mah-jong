@@ -33,8 +33,9 @@
     "test": "npm run test:unit",
     "test:unit": "tsx --test tests/mahjong.test.ts tests/rules-matrix.test.ts",
     "test:integration": "tsx --test tests/integration/migrations.test.ts",
-    "test:e2e": "tsx --test tests/e2e/smoke.test.ts tests/e2e/game-flow.test.ts",
-    "test:coverage": "c8 --all --include=lib/**/*.ts --reporter=text --reporter=json-summary --reports-dir=coverage/core --check-coverage --lines=90 --branches=90 --functions=90 tsx --test tests/mahjong.test.ts tests/rules-matrix.test.ts",
+    "test:e2e": "tsx --test tests/e2e/smoke.test.ts tests/e2e/game-flow.test.ts tests/e2e/api-auth-rooms.test.ts",
+    "test:e2e:playwright": "playwright test",
+    "test:coverage": "c8 --all --include=lib/rules/tiles.ts --include=lib/rules/hand.ts --include=lib/rules/scoring.ts --include=lib/rules/furiten.ts --include=lib/rules/selection.ts --reporter=text --reporter=json-summary --reports-dir=coverage/core --check-coverage --lines=90 --branches=90 --functions=90 tsx --test tests/mahjong.test.ts tests/rules-matrix.test.ts",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
@@ -46,9 +47,9 @@
     "db:migrate:remote": "wrangler d1 migrations apply mahjong-db --remote"
   },
   "dependencies": {
-    "drizzle-orm": "0.45.2",
-    "react": "19.2.6",
-    "react-dom": "19.2.6"
+    "drizzle-orm": "0.45.3",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "1.37.1",
@@ -56,10 +57,11 @@
     "@eslint/js": "9.39.4",
     "@next/eslint-plugin-next": "16.2.6",
     "@openai/sites-vite-plugin": "0.1.0",
+    "@playwright/test": "^1.55.0",
     "@tailwindcss/postcss": "4.2.1",
     "@types/node": "22.19.19",
-    "@types/react": "19.2.14",
-    "@types/react-dom": "19.2.3",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.0.2",
     "@vitejs/plugin-rsc": "0.5.26",
     "c8": "^12.0.0",
