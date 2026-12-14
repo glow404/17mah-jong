@@ -1,0 +1,56 @@
+name: 网页自动质检与部署
+
+# 触发条件：只要 main 分支有新代码提交，就自动运行
+on:
+  push:
+    branches: ["main"]
+
+# 赋予流水线发布到 GitHub Pages 的权限
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  # ========== 第一关：CI（持续集成 / 自动质检） ==========
+  ci-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 1. 拉取仓库代码
+        uses: actions/checkout@v4
+
+      - name: 2. 检查网页是否包含标题标签
+        run: |
+          if ! grep -q "<title>" index.html; then
+            echo "❌ 质检失败：index.html 缺少 <title> 标签！"
+            exit 1
+          fi
+          echo "✅ 标题检查通过"
+
+      - name: 3. 检查是否残留未修复的 BUG 标记
+        run: |
+          if grep -q "BUG" index.html; then
+            echo "❌ 质检失败：代码中包含 'BUG' 字样，禁止上线！"
+            exit 1
+          fi
+          echo "✅ 内容安全检查通过"
+
+  # ========== 第二关：CD（持续部署 / 自动上线） ==========
+  cd-deploy:
+    needs: ci-check   # 关键：必须等 ci-check 全部通过才会执行
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 1. 拉取代码
+        uses: actions/checkout@v4
+
+      - name: 2. 打包静态网页
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: 3. 自动部署到线上
+        id: deployment
+        uses: actions/deploy-pages@v4
